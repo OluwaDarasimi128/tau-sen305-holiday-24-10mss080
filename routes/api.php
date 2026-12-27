@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CommentController;
+use App\Http\Controllers\Api\PostController;
 use App\Http\Controllers\Api\PublicBlogController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,5 +22,13 @@ Route::prefix('v1')->group(function () {
             Route::post('/refresh', [AuthController::class, 'refresh']);
             Route::post('/logout', [AuthController::class, 'logout']);
         });
+    });
+
+    Route::middleware('auth:api')->group(function () {
+        Route::post('/posts', [PostController::class, 'store']);
+        Route::match(['put', 'patch'], '/posts/{post}', [PostController::class, 'update'])->whereNumber('post');
+        Route::delete('/posts/{post}', [PostController::class, 'destroy'])->whereNumber('post');
+        Route::post('/posts/{post}/comments', [CommentController::class, 'store'])->whereNumber('post');
+        Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->whereNumber('comment');
     });
 });
