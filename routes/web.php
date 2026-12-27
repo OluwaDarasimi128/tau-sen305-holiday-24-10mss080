@@ -15,3 +15,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::resource('my-posts', \App\Http\Controllers\ManagePostController::class)
+        ->parameters(['my-posts' => 'post'])->except(['show']);
+});
